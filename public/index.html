@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vacina Pet — Carteira de vacinação para tutores</title>
+  <meta name="description" content="Nunca perca o prazo de vacinação do seu cão ou gato e entenda a importância do reforço anual.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%BE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="topo-conteudo">
+      <a class="marca" href="/" aria-label="Vacina Pet — início"><span aria-hidden="true">🐾</span> Vacina Pet</a>
+      <div id="area-usuario" class="area-usuario" hidden>
+        <span id="nome-tutor" class="nome-tutor" data-testid="nome-tutor"></span>
+        <span id="selo-vip" class="selo-vip" data-testid="selo-vip" hidden>⭐ Tutor VIP</span>
+        <button type="button" id="btn-sair" class="btn btn-texto" data-testid="btn-sair">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="conteudo">
+    <!--
+      Banner de conscientização. Para trocar os textos, edite apenas os parágrafos
+      .banner-titulo, .banner-frase (frase de efeito) e .banner-apoio.
+      O estilo fica em public/css/styles.css (.banner-conscientizacao).
+    -->
+    <section class="banner-conscientizacao" data-testid="banner-conscientizacao">
+      <span class="banner-icone" aria-hidden="true">🐾</span>
+      <div>
+        <p class="banner-titulo">Vacina no prazo salva vidas</p>
+        <p class="banner-frase" data-testid="banner-frase">Ele não sabe contar os dias. Quem protege a vida dele é você.</p>
+        <p class="banner-apoio" data-testid="banner-apoio">Cinomose, parvovirose e raiva podem ser fatais, e a vacina aplicada no prazo é a melhor forma de evitá-las. Registre cada dose aqui e veja sempre a próxima data.</p>
+      </div>
+    </section>
+
+    <div id="aviso" class="aviso" role="status" aria-live="polite" data-testid="aviso" hidden></div>
+
+    <!-- LOGIN -->
+    <section id="tela-login" class="card card-form" data-view>
+      <h1>Entrar</h1>
+      <p class="muted">Acompanhe as vacinas dos seus pets e receba os lembretes na hora certa.</p>
+      <form id="form-login" novalidate>
+        <label class="campo">E-mail
+          <input id="login-email" name="email" type="email" autocomplete="username" required data-testid="login-email">
+        </label>
+        <label class="campo">Senha
+          <input id="login-senha" name="senha" type="password" autocomplete="current-password" required data-testid="login-senha">
+        </label>
+        <button type="submit" class="btn btn-primario btn-bloco" data-testid="login-submit">Entrar</button>
+      </form>
+      <p class="troca">Ainda não tem conta?
+        <button type="button" class="btn btn-link" data-ir="cadastro" data-testid="ir-cadastro">Cadastre-se</button>
+      </p>
+      <details class="demo" open>
+        <summary>Contas de demonstração (senha: senha123)</summary>
+        <div class="demo-botoes">
+          <button type="button" class="btn btn-contorno" data-demo="ana.filhote@example.com" data-testid="demo-ana">Ana — pet filhote</button>
+          <button type="button" class="btn btn-contorno" data-demo="bruno.vip@example.com" data-testid="demo-bruno">Bruno — Tutor VIP</button>
+          <button type="button" class="btn btn-contorno" data-demo="carla.pendente@example.com" data-testid="demo-carla">Carla — dose atrasada</button>
+        </div>
+      </details>
+    </section>
+
+    <!-- CADASTRO -->
+    <section id="tela-cadastro" class="card card-form" data-view hidden>
+      <h1>Criar conta</h1>
+      <p class="muted">Cadastre você e o seu primeiro pet. Depois você escolhe as vacinas.</p>
+      <form id="form-cadastro" novalidate>
+        <fieldset>
+          <legend>Seus dados</legend>
+          <label class="campo">Nome
+            <input id="cad-nome" type="text" autocomplete="name" required data-testid="cad-tutor-nome">
+          </label>
+          <label class="campo">E-mail
+            <input id="cad-email" type="email" autocomplete="email" required data-testid="cad-tutor-email">
+          </label>
+          <label class="campo">Senha (mínimo 6 caracteres)
+            <input id="cad-senha" type="password" autocomplete="new-password" minlength="6" required data-testid="cad-tutor-senha">
+          </label>
+        </fieldset>
+        <fieldset>
+          <legend>Seu pet</legend>
+          <label class="campo">Nome do pet
+            <input id="cad-pet-nome" type="text" required data-testid="cad-pet-nome">
+          </label>
+          <div class="grade-form">
+            <label class="campo">Espécie
+              <select id="cad-pet-especie" data-testid="cad-pet-especie">
+                <option value="Cão">Cão</option>
+                <option value="Gato">Gato</option>
+              </select>
+            </label>
+            <label class="campo">Fase
+              <select id="cad-pet-fase" data-testid="cad-pet-fase">
+                <option value="Filhote">Filhote</option>
+                <option value="Adulto">Adulto</option>
+              </select>
+            </label>
+          </div>
+        </fieldset>
+        <button type="submit" class="btn btn-primario btn-bloco" data-testid="cad-submit">Criar conta</button>
+      </form>
+      <p class="troca">Já tem conta?
+        <button type="button" class="btn btn-link" data-ir="login" data-testid="ir-login">Entrar</button>
+      </p>
+    </section>
+
+    <!-- CARTEIRA -->
+    <section id="tela-carteira" data-view hidden>
+      <div class="grade-topo">
+        <section class="card" aria-labelledby="titulo-lembretes">
+          <h2 id="titulo-lembretes">⏰ Próximos lembretes</h2>
+          <ul id="lista-lembretes" class="lista-lembretes" data-testid="lista-lembretes"></ul>
+        </section>
+        <section id="painel-vip" class="card painel-vip" data-testid="painel-vip" aria-live="polite"></section>
+      </div>
+
+      <section class="card" aria-labelledby="titulo-pets">
+        <h2 id="titulo-pets">Meus pets</h2>
+        <div id="lista-pets" class="abas-pets" data-testid="lista-pets"></div>
+        <details class="novo-pet">
+          <summary data-testid="abrir-novo-pet">+ Cadastrar outro pet</summary>
+          <form id="form-novo-pet" novalidate>
+            <div class="grade-form grade-form-3">
+              <label class="campo">Nome do pet
+                <input id="novo-pet-nome" type="text" required data-testid="novo-pet-nome">
+              </label>
+              <label class="campo">Espécie
+                <select id="novo-pet-especie" data-testid="novo-pet-especie">
+                  <option value="Cão">Cão</option>
+                  <option value="Gato">Gato</option>
+                </select>
+              </label>
+              <label class="campo">Fase
+                <select id="novo-pet-fase" data-testid="novo-pet-fase">
+                  <option value="Filhote">Filhote</option>
+                  <option value="Adulto">Adulto</option>
+                </select>
+              </label>
+            </div>
+            <button type="submit" class="btn btn-primario" data-testid="novo-pet-submit">Salvar pet</button>
+          </form>
+        </details>
+      </section>
+
+      <section id="carteira" class="carteira" aria-label="Carteira de vacinação">
+        <div id="carteira-cabecalho" class="carteira-cabecalho"></div>
+
+        <details class="educativo">
+          <summary>Por que reforçar a vacina todos os anos?</summary>
+          <p>A proteção gerada pelas vacinas diminui com o tempo. O reforço anual “reacende” as defesas do organismo e mantém seu pet protegido contra doenças graves, algumas delas fatais e outras que também podem atingir as pessoas. Nos filhotes, o protocolo inicial de 3 doses, com intervalo de 4 semanas, é o que começa a construir essa proteção.</p>
+        </details>
+
+        <section class="card" aria-labelledby="titulo-vacinas">
+          <h3 id="titulo-vacinas">Vacinas indicadas para este pet</h3>
+          <p class="muted">Marque as vacinas que você quer acompanhar na carteira.</p>
+          <div id="vacinas-disponiveis" class="vacinas-disponiveis" data-testid="vacinas-disponiveis"></div>
+        </section>
+
+        <div id="carteira-itens" class="grade-vacinas" data-testid="carteira-itens"></div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <p>Vacina Pet · projeto educativo. As orientações são gerais: o médico-veterinário do seu pet define o melhor protocolo.</p>
+  </footer>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

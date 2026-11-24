@@ -1,0 +1,727 @@
+openapi: 3.0.3
+info:
+  title: Vacina Pet API
+  version: 1.0.0
+  description: |
+    API REST para **tutores de cães e gatos** controlarem a vacinação dos seus pets e nunca
+    perderem o prazo das doses e do reforço anual.
+
+    ## Funcionalidades
+    1. **Login do tutor** — `POST /api/auth/login`
+    2. **Cadastro** de tutor e pet (espécie e fase) — `POST /api/cadastro`
+    3. **Carteira de vacinação** (doses recomendadas e seleção de vacinas) — `/api/pets/{petId}/carteira`
+    4. **Registro de aplicação** (confirma a dose e gera os próximos lembretes) — `POST /api/pets/{petId}/aplicacoes`
+
+    ## Regras de negócio
+    - **Ciclo de filhotes:** pets "Filhote" seguem 3 doses com intervalo de **28 dias (4 semanas)**.
+      A data de cada dose é calculada a partir da aplicação anterior.
+    - **Reforço anual:** pets "Adulto" (ou filhotes que concluíram a 3ª dose) têm o próximo
+      lembrete em **365 dias** após a última aplicação.
+    - **Tutor VIP (Vacinação em Dia):** o tutor ganha o selo e libera dicas preventivas exclusivas quando
+      (1) já registrou ao menos uma aplicação, (2) não tem dose atrasada hoje e (3) a última aplicação
+      de cada vacina de cada pet foi registrada dentro do prazo.
+      A 1ª dose de uma vacina não tem prazo, então nunca é "fora do prazo".
+
+    ## Autenticação
+    Faça login (ou cadastre-se), copie o `token` e clique em **Authorize** informando apenas o token.
+    As rotas protegidas usam `Authorization: Bearer <token>`.
+
+    ## Dados de teste
+    Senha de todos os usuários de teste: `senha123`.
+
+    | Tutor | E-mail | Cenário |
+    |---|---|---|
+    | Ana Souza | `ana.filhote@example.com` | Pet filhote com 2 das 3 doses da V10 |
+    | Bruno Lima | `bruno.vip@example.com` | Pet adulto com tudo em dia (Tutor VIP) |
+    | Carla Mendes | `carla.pendente@example.com` | Pet adulto com dose atrasada |
+
+    ## Datas
+    Todas as datas são strings `AAAA-MM-DD`. Para testes determinísticos, a variável de ambiente
+    `APP_TODAY` congela a data de "hoje" do servidor.
+servers:
+  - url: /
+    description: Mesmo servidor que está exibindo esta documentação
+tags:
+  - name: Sistema
+    description: Saúde do serviço e utilitários de teste
+  - name: Vacinas
+    description: Catálogo de vacinas (produtos)
+  - name: Login
+    description: Autenticação do tutor
+  - name: Cadastro
+    description: Cadastro de tutor e pets
+  - name: Perfil
+    description: Perfil do tutor, selo VIP e lembretes
+  - name: Carteira
+    description: Carteira de vacinação do pet
+  - name: Aplicações
+    description: Registro de doses aplicadas
+
+paths:
+  /api/health:
+    get:
+      tags: [Sistema]
+      summary: Verifica se a API está no ar
+      operationId: health
+      responses:
+        '200':
+          description: API no ar
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: ok }
+                  hoje: { type: string, format: date, example: '2026-11-18' }
+                  banco: { type: string, example: memoria }
+
+  /api/admin/reset:
+    post:
+      tags: [Sistema]
+      summary: Restaura o banco em memória com os dados de teste
+      description: |
+        Apaga tudo o que foi criado e recria as 3 vacinas, os 3 tutores e seus pets.
+        Útil para isolar execuções de testes. Desabilite com `ENABLE_RESET=false`.
+      operationId: resetarBanco
+      responses:
+        '200':
+          description: Banco restaurado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem: { type: string, example: Banco em memória restaurado com os dados de teste. }
+        '403':
+          description: Reset desabilitado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example: { erro: { codigo: RESET_DESABILITADO, mensagem: 'O reset do banco está desabilitado (ENABLE_RESET=false).' } }
+
+  /api/vacinas:
+    get:
+      tags: [Vacinas]
+      summary: Lista o catálogo de vacinas
+      operationId: listarVacinas
+      parameters:
+        - name: especie
+          in: query
+          required: false
+          description: Filtra as vacinas indicadas para a espécie.
+          schema: { $ref: '#/components/schemas/Especie' }
+      responses:
+        '200':
+          description: Lista de vacinas
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Vacina' }
+        '400': { $ref: '#/components/responses/Erro400' }
+
+  /api/auth/login:
+    post:
+      tags: [Login]
+      summary: Login do tutor
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+            example: { email: bruno.vip@example.com, senha: senha123 }
+      responses:
+        '200':
+          description: Login realizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessaoResponse' }
+        '400': { $ref: '#/components/responses/Erro400' }
+        '401':
+          description: E-mail ou senha incorretos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example: { erro: { codigo: CREDENCIAIS_INVALIDAS, mensagem: E-mail ou senha incorretos. } }
+
+  /api/cadastro:
+    post:
+      tags: [Cadastro]
+      summary: Cadastra um tutor junto com o primeiro pet
+      description: Cria o tutor e o pet em uma única chamada e já devolve o token de acesso.
+      operationId: cadastrar
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CadastroRequest' }
+            example:
+              tutor: { nome: Maria Oliveira, email: maria@example.com, senha: minhasenha }
+              pet: { nome: Luna, especie: Gato, fase: Filhote }
+      responses:
+        '201':
+          description: Tutor e pet cadastrados
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SessaoResponse'
+                  - type: object
+                    properties:
+                      pet: { $ref: '#/components/schemas/Pet' }
+        '400': { $ref: '#/components/responses/Erro400' }
+        '409':
+          description: E-mail já cadastrado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example: { erro: { codigo: EMAIL_JA_CADASTRADO, mensagem: Já existe um tutor cadastrado com este e-mail. } }
+
+  /api/tutores/me:
+    get:
+      tags: [Perfil]
+      summary: Perfil do tutor logado (selo VIP e dicas exclusivas)
+      description: |
+        Devolve os pets do tutor e a situação do selo **Tutor VIP**.
+        `dicasExclusivas` só vem preenchida quando `vip` é `true`.
+      operationId: meuPerfil
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Perfil do tutor
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Tutor' }
+        '401': { $ref: '#/components/responses/Erro401' }
+
+  /api/tutores/me/lembretes:
+    get:
+      tags: [Perfil]
+      summary: Próximos lembretes de vacinação de todos os pets do tutor
+      description: Atrasados primeiro, depois por data. Vacinas sem nenhuma aplicação aparecem ao final, sem data.
+      operationId: meusLembretes
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Lista de lembretes
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Lembrete' }
+        '401': { $ref: '#/components/responses/Erro401' }
+
+  /api/pets:
+    get:
+      tags: [Cadastro]
+      summary: Lista os pets do tutor logado
+      operationId: listarPets
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Pets do tutor
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Pet' }
+        '401': { $ref: '#/components/responses/Erro401' }
+    post:
+      tags: [Cadastro]
+      summary: Cadastra um pet adicional
+      operationId: cadastrarPet
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PetRequest' }
+            example: { nome: Bidu, especie: Cão, fase: Adulto }
+      responses:
+        '201':
+          description: Pet cadastrado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pet' }
+        '400': { $ref: '#/components/responses/Erro400' }
+        '401': { $ref: '#/components/responses/Erro401' }
+
+  /api/pets/{petId}/carteira:
+    get:
+      tags: [Carteira]
+      summary: Carteira de vacinação do pet
+      description: |
+        Mostra as vacinas disponíveis para a espécie (com a marcação de quais foram selecionadas),
+        a linha do tempo de doses de cada vacina selecionada e os próximos lembretes.
+
+        Doses de filhote ainda não aplicadas aparecem com `projetada: true` — a data é uma estimativa
+        encadeada (+28 dias) e passa a ser exata quando a dose anterior é registrada.
+      operationId: obterCarteira
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/PetId'
+      responses:
+        '200':
+          description: Carteira do pet
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Carteira' }
+        '401': { $ref: '#/components/responses/Erro401' }
+        '404': { $ref: '#/components/responses/Erro404' }
+
+  /api/pets/{petId}/carteira/vacinas:
+    post:
+      tags: [Carteira]
+      summary: Seleciona uma vacina para a carteira do pet
+      operationId: selecionarVacina
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/PetId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [vacinaId]
+              properties:
+                vacinaId: { type: string, example: vac-antirrabica }
+      responses:
+        '201':
+          description: Vacina adicionada. Devolve a carteira atualizada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Carteira' }
+        '400': { $ref: '#/components/responses/Erro400' }
+        '401': { $ref: '#/components/responses/Erro401' }
+        '404': { $ref: '#/components/responses/Erro404' }
+        '409':
+          description: A vacina já está na carteira
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example: { erro: { codigo: VACINA_JA_SELECIONADA, mensagem: Esta vacina já está na carteira do pet. } }
+        '422':
+          description: Vacina não indicada para a espécie do pet
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example: { erro: { codigo: VACINA_INCOMPATIVEL_COM_ESPECIE, mensagem: A vacina Tríplice Felina não é indicada para cães. } }
+
+  /api/pets/{petId}/carteira/vacinas/{vacinaId}:
+    delete:
+      tags: [Carteira]
+      summary: Remove uma vacina da carteira do pet
+      description: Só é possível remover vacinas que ainda não têm aplicações registradas.
+      operationId: removerVacina
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/PetId'
+        - name: vacinaId
+          in: path
+          required: true
+          schema: { type: string }
+          example: vac-antirrabica
+      responses:
+        '200':
+          description: Vacina removida. Devolve a carteira atualizada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Carteira' }
+        '401': { $ref: '#/components/responses/Erro401' }
+        '404': { $ref: '#/components/responses/Erro404' }
+        '409':
+          description: A vacina já tem aplicações registradas
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example: { erro: { codigo: VACINA_COM_APLICACOES, mensagem: Não é possível remover uma vacina que já tem aplicações registradas. } }
+
+  /api/pets/{petId}/aplicacoes:
+    get:
+      tags: [Aplicações]
+      summary: Histórico de aplicações do pet
+      description: Da mais recente para a mais antiga.
+      operationId: listarAplicacoes
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/PetId'
+      responses:
+        '200':
+          description: Histórico de aplicações
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/AplicacaoHistorico' }
+        '401': { $ref: '#/components/responses/Erro401' }
+        '404': { $ref: '#/components/responses/Erro404' }
+    post:
+      tags: [Aplicações]
+      summary: Registra a aplicação de uma dose
+      description: |
+        Confirma a dose tomada e **gera automaticamente a data do próximo lembrete**:
+
+        - Filhote nas doses 1 e 2: próxima dose em **+28 dias**.
+        - Filhote após a 3ª dose, ou pet adulto: reforço em **+365 dias**.
+
+        A aplicação é considerada **no prazo** quando feita até a data prevista (a 1ª dose não tem prazo).
+        A resposta traz o novo `proximaDose`, os lembretes do pet e a situação atualizada do selo VIP.
+      operationId: registrarAplicacao
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/PetId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AplicacaoRequest' }
+            example: { vacinaId: vac-v10, dataAplicacao: '2026-11-18' }
+      responses:
+        '201':
+          description: Aplicação registrada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AplicacaoResponse' }
+        '400': { $ref: '#/components/responses/Erro400' }
+        '401': { $ref: '#/components/responses/Erro401' }
+        '404': { $ref: '#/components/responses/Erro404' }
+        '409':
+          description: Já existe aplicação desta vacina nesta data
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example: { erro: { codigo: APLICACAO_DUPLICADA, mensagem: Já existe uma aplicação desta vacina registrada nesta data. } }
+        '422':
+          description: Regra de negócio violada (vacina fora da carteira, data no futuro ou anterior à última aplicação)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              examples:
+                foraDaCarteira:
+                  value: { erro: { codigo: VACINA_FORA_DA_CARTEIRA, mensagem: Selecione a vacina na carteira do pet antes de registrar a aplicação. } }
+                dataNoFuturo:
+                  value: { erro: { codigo: DATA_NO_FUTURO, mensagem: A data da aplicação não pode estar no futuro. } }
+                dataAnterior:
+                  value: { erro: { codigo: DATA_ANTERIOR_A_ULTIMA_APLICACAO, mensagem: A data da aplicação não pode ser anterior à última aplicação registrada desta vacina. } }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Token devolvido por `/api/auth/login` ou `/api/cadastro`.
+
+  parameters:
+    PetId:
+      name: petId
+      in: path
+      required: true
+      description: Id do pet (precisa pertencer ao tutor logado).
+      schema: { type: string }
+      example: pet-thor
+
+  responses:
+    Erro400:
+      description: Dados inválidos
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Erro' }
+          example:
+            erro:
+              codigo: VALIDACAO_INVALIDA
+              mensagem: Dados inválidos. Revise os campos informados.
+              detalhes:
+                - { campo: pet.especie, mensagem: 'A espécie deve ser "Cão" ou "Gato".' }
+    Erro401:
+      description: Token ausente, inválido ou expirado
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Erro' }
+          example: { erro: { codigo: NAO_AUTENTICADO, mensagem: Informe o token de acesso no cabeçalho Authorization. } }
+    Erro404:
+      description: Recurso não encontrado (pets de outros tutores também retornam 404)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Erro' }
+          example: { erro: { codigo: PET_NAO_ENCONTRADO, mensagem: Pet não encontrado. } }
+
+  schemas:
+    Erro:
+      type: object
+      required: [erro]
+      properties:
+        erro:
+          type: object
+          required: [codigo, mensagem]
+          properties:
+            codigo: { type: string, example: VALIDACAO_INVALIDA }
+            mensagem: { type: string }
+            detalhes:
+              type: array
+              description: Presente nos erros de validação (400).
+              items:
+                type: object
+                properties:
+                  campo: { type: string, example: tutor.email }
+                  mensagem: { type: string }
+
+    Especie:
+      type: string
+      enum: [Cão, Gato]
+      description: A API também aceita "cao" e "gato", sem acento e em qualquer caixa, e devolve o valor canônico.
+    Fase:
+      type: string
+      enum: [Filhote, Adulto]
+
+    LoginRequest:
+      type: object
+      required: [email, senha]
+      properties:
+        email: { type: string, format: email }
+        senha: { type: string, format: password }
+
+    TutorRequest:
+      type: object
+      required: [nome, email, senha]
+      properties:
+        nome: { type: string, minLength: 2 }
+        email: { type: string, format: email }
+        senha: { type: string, format: password, minLength: 6 }
+
+    PetRequest:
+      type: object
+      required: [nome, especie, fase]
+      properties:
+        nome: { type: string, minLength: 1 }
+        especie: { $ref: '#/components/schemas/Especie' }
+        fase: { $ref: '#/components/schemas/Fase' }
+
+    CadastroRequest:
+      type: object
+      required: [tutor, pet]
+      properties:
+        tutor: { $ref: '#/components/schemas/TutorRequest' }
+        pet: { $ref: '#/components/schemas/PetRequest' }
+
+    Pet:
+      type: object
+      properties:
+        id: { type: string, example: pet-thor }
+        nome: { type: string, example: Thor }
+        especie: { $ref: '#/components/schemas/Especie' }
+        fase: { $ref: '#/components/schemas/Fase' }
+
+    Vacina:
+      type: object
+      properties:
+        id: { type: string, example: vac-v10 }
+        nome: { type: string, example: V10 (Polivalente) }
+        descricao: { type: string }
+        especies:
+          type: array
+          items: { $ref: '#/components/schemas/Especie' }
+
+    MotivoVip:
+      type: string
+      description: Explica a situação atual do selo.
+      enum:
+        - VACINACAO_EM_DIA
+        - SEM_APLICACOES_REGISTRADAS
+        - DOSE_ATRASADA
+        - ULTIMA_DOSE_FORA_DO_PRAZO
+
+    Dica:
+      type: object
+      properties:
+        id: { type: string }
+        titulo: { type: string }
+        texto: { type: string }
+
+    Tutor:
+      type: object
+      properties:
+        id: { type: string, example: tutor-bruno }
+        nome: { type: string, example: Bruno Lima }
+        email: { type: string, format: email }
+        vip: { type: boolean, description: 'true quando o tutor é "Tutor VIP (Vacinação em Dia)".' }
+        selo:
+          type: string
+          nullable: true
+          description: '"Tutor VIP" quando vip é true; caso contrário, null.'
+          example: Tutor VIP
+        motivoStatusVip: { $ref: '#/components/schemas/MotivoVip' }
+        pets:
+          type: array
+          items: { $ref: '#/components/schemas/Pet' }
+        dicasExclusivas:
+          type: array
+          description: Dicas preventivas exclusivas. Vazia quando o tutor não é VIP.
+          items: { $ref: '#/components/schemas/Dica' }
+
+    SessaoResponse:
+      type: object
+      properties:
+        token: { type: string, description: JWT para usar como Bearer. }
+        tutor: { $ref: '#/components/schemas/Tutor' }
+
+    TipoDose:
+      type: string
+      description: |
+        - `DOSE_FILHOTE`: doses 1 a 3 do protocolo de filhote
+        - `DOSE_ANUAL`: primeira aplicação registrada de um pet adulto
+        - `REFORCO_ANUAL`: aplicações seguintes do ciclo anual
+      enum: [DOSE_FILHOTE, DOSE_ANUAL, REFORCO_ANUAL]
+
+    StatusVacina:
+      type: string
+      description: |
+        - `PRIMEIRA_DOSE_PENDENTE`: vacina selecionada, nenhuma dose aplicada ainda
+        - `EM_DIA`: próxima dose ainda dentro do prazo (inclusive hoje)
+        - `ATRASADA`: a data da próxima dose já passou
+      enum: [PRIMEIRA_DOSE_PENDENTE, EM_DIA, ATRASADA]
+
+    Dose:
+      type: object
+      properties:
+        numero: { type: integer, example: 2 }
+        tipo: { $ref: '#/components/schemas/TipoDose' }
+        status:
+          type: string
+          enum: [APLICADA, PENDENTE, ATRASADA]
+        dataPrevista:
+          type: string
+          format: date
+          nullable: true
+          description: Data em que a dose deveria ser aplicada. Null na 1ª dose.
+        dataAplicacao:
+          type: string
+          format: date
+          nullable: true
+        noPrazo:
+          type: boolean
+          nullable: true
+          description: Somente em doses aplicadas.
+        projetada:
+          type: boolean
+          description: true quando a data é uma estimativa encadeada (doses futuras do protocolo de filhote).
+
+    ProximaDose:
+      type: object
+      properties:
+        numero: { type: integer, example: 3 }
+        tipo: { $ref: '#/components/schemas/TipoDose' }
+        dataPrevista:
+          type: string
+          format: date
+          nullable: true
+          example: '2026-12-14'
+        diasRestantes:
+          type: integer
+          nullable: true
+          description: Negativo quando a dose está atrasada.
+          example: 26
+
+    ItemCarteira:
+      type: object
+      properties:
+        vacina: { $ref: '#/components/schemas/Vacina' }
+        ciclo:
+          type: string
+          enum: [FILHOTE, ANUAL]
+        status: { $ref: '#/components/schemas/StatusVacina' }
+        diasAtraso: { type: integer, example: 0 }
+        dosesAplicadas: { type: integer, example: 2 }
+        proximaDose: { $ref: '#/components/schemas/ProximaDose' }
+        doses:
+          type: array
+          items: { $ref: '#/components/schemas/Dose' }
+
+    VacinaDisponivel:
+      allOf:
+        - $ref: '#/components/schemas/Vacina'
+        - type: object
+          properties:
+            selecionada: { type: boolean }
+
+    Lembrete:
+      type: object
+      properties:
+        petId: { type: string }
+        petNome: { type: string }
+        vacinaId: { type: string }
+        vacinaNome: { type: string }
+        numero: { type: integer }
+        tipo: { $ref: '#/components/schemas/TipoDose' }
+        dataPrevista: { type: string, format: date, nullable: true }
+        diasRestantes: { type: integer, nullable: true }
+        status: { $ref: '#/components/schemas/StatusVacina' }
+
+    Carteira:
+      type: object
+      properties:
+        hoje: { type: string, format: date }
+        pet: { $ref: '#/components/schemas/Pet' }
+        vacinasDisponiveis:
+          type: array
+          items: { $ref: '#/components/schemas/VacinaDisponivel' }
+        itens:
+          type: array
+          description: Uma entrada por vacina selecionada.
+          items: { $ref: '#/components/schemas/ItemCarteira' }
+        lembretes:
+          type: array
+          items: { $ref: '#/components/schemas/Lembrete' }
+
+    AplicacaoRequest:
+      type: object
+      required: [vacinaId]
+      properties:
+        vacinaId: { type: string, example: vac-v10 }
+        dataAplicacao:
+          type: string
+          format: date
+          description: Opcional. Padrão é a data de hoje. Não pode ser futura nem anterior à última aplicação da vacina.
+          example: '2026-11-18'
+
+    Aplicacao:
+      type: object
+      properties:
+        id: { type: string }
+        petId: { type: string }
+        vacinaId: { type: string }
+        doseNumero: { type: integer }
+        tipo: { $ref: '#/components/schemas/TipoDose' }
+        dataAplicacao: { type: string, format: date }
+        dataPrevista:
+          type: string
+          format: date
+          nullable: true
+          description: Data em que esta dose era esperada (null na 1ª dose).
+        noPrazo: { type: boolean }
+
+    AplicacaoHistorico:
+      allOf:
+        - $ref: '#/components/schemas/Aplicacao'
+        - type: object
+          properties:
+            vacinaNome: { type: string }
+
+    AplicacaoResponse:
+      type: object
+      properties:
+        aplicacao: { $ref: '#/components/schemas/Aplicacao' }
+        proximaDose: { $ref: '#/components/schemas/ProximaDose' }
+        item: { $ref: '#/components/schemas/ItemCarteira' }
+        lembretes:
+          type: array
+          items: { $ref: '#/components/schemas/Lembrete' }
+        tutor:
+          type: object
+          description: Situação atualizada do selo VIP após o registro.
+          properties:
+            vip: { type: boolean }
+            selo: { type: string, nullable: true }
+            motivoStatusVip: { $ref: '#/components/schemas/MotivoVip' }

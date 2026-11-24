@@ -1,0 +1,348 @@
+/* ===== Vacina Pet — estilos =====
+   Para editar o banner de conscientização, veja o bloco ".banner-conscientizacao" abaixo.
+   Os textos (título, frase de efeito e apoio) ficam em public/index.html (parágrafos
+   .banner-titulo, .banner-frase e .banner-apoio). */
+
+:root {
+  /* Verdes: confiança e cuidado */
+  --verde-900: #0a3b38;
+  --verde-800: #0b5a54;
+  --verde-700: #0f766e;
+  --verde-600: #0d9488;
+  --verde-200: #b6e6df;
+  --verde-100: #d9f2ee;
+  --verde-50: #eef9f7;
+
+  /* Tons quentes: acolhimento e atenção */
+  --coral-500: #f2785c;
+  --coral-100: #ffe9e2;
+  --ambar-500: #f59e0b;
+  --ambar-200: #fde7a8;
+  --ambar-100: #fff3cf;
+  --ambar-800: #8a3b08;
+
+  /* Estados */
+  --vermelho-700: #b42318;
+  --vermelho-100: #fee4e2;
+  --vermelho-200: #f9c6c1;
+  --sucesso-100: #d1fae5;
+  --sucesso-800: #065f46;
+
+  /* Base */
+  --texto: #17312e;
+  --texto-suave: #55706c;
+  --fundo: #fbf8f2;
+  --branco: #ffffff;
+  --borda: #e4e8e2;
+
+  --raio: 20px;
+  --raio-m: 14px;
+  --pad-card: 1.25rem;
+  --sombra: 0 1px 2px rgba(23, 49, 46, 0.05), 0 10px 28px rgba(23, 49, 46, 0.08);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.02rem;
+  color: var(--texto);
+  line-height: 1.55;
+  background:
+    radial-gradient(900px 420px at 100% -10%, rgba(13, 148, 136, 0.10), transparent 60%),
+    radial-gradient(700px 360px at -10% 0%, rgba(242, 120, 92, 0.10), transparent 60%),
+    var(--fundo);
+}
+
+h1, h2, h3 { line-height: 1.2; margin: 0 0 0.5rem; letter-spacing: -0.01em; }
+h1 { font-size: 1.75rem; }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1.1rem; }
+p { margin: 0 0 0.75rem; }
+.muted { color: var(--texto-suave); }
+
+:focus-visible { outline: 3px solid var(--ambar-500); outline-offset: 2px; }
+
+/* ----- Topo ----- */
+.topo {
+  position: sticky; top: 0; z-index: 10;
+  background: rgba(255, 255, 255, 0.88);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--borda);
+}
+.topo-conteudo {
+  max-width: 1040px; margin: 0 auto; padding: 0.65rem 1rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
+}
+.marca { font-weight: 800; font-size: 1.25rem; color: var(--verde-700); text-decoration: none; }
+.area-usuario { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.nome-tutor { font-weight: 700; }
+
+.selo-vip {
+  display: inline-flex; align-items: center; gap: 0.25rem;
+  padding: 0.25rem 0.8rem; border-radius: 999px;
+  font-size: 0.85rem; font-weight: 800; color: #5b3a00;
+  background: linear-gradient(110deg, #fde68a 0%, #f59e0b 40%, #fde68a 60%, #f59e0b 100%);
+  background-size: 200% 100%;
+  box-shadow: 0 2px 6px rgba(146, 64, 14, 0.35);
+  animation: brilho 4s linear infinite;
+}
+@keyframes brilho { to { background-position: -200% 0; } }
+
+/* ----- Layout ----- */
+.conteudo { flex: 1; width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 1rem 2.5rem; }
+.rodape { text-align: center; color: var(--texto-suave); font-size: 0.85rem; padding: 1.5rem 1rem 2rem; }
+
+.card {
+  background: var(--branco); border: 1px solid var(--borda); border-radius: var(--raio);
+  box-shadow: var(--sombra); padding: 1.5rem; margin-bottom: 1.1rem;
+}
+.card-form { max-width: 540px; margin-left: auto; margin-right: auto; padding: 1.75rem; }
+
+/* ----- Banner de conscientização (componente de destaque) ----- */
+.banner-conscientizacao {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: flex; align-items: center; gap: 1.25rem;
+  margin: 1.25rem 0 1.5rem; padding: 1.75rem;
+  border-radius: var(--raio); color: #ffffff;
+  background:
+    radial-gradient(600px 220px at 90% 0%, rgba(255, 255, 255, 0.16), transparent 60%),
+    linear-gradient(125deg, #0a3b38 0%, #0f766e 55%, #14958a 100%);
+  box-shadow: 0 14px 34px rgba(15, 118, 110, 0.28);
+}
+/* Patinhas decorativas ao fundo */
+.banner-conscientizacao::before,
+.banner-conscientizacao::after {
+  content: "🐾"; position: absolute; z-index: -1; opacity: 0.1; pointer-events: none;
+}
+.banner-conscientizacao::before { right: -0.5rem; bottom: -1.4rem; font-size: 7rem; transform: rotate(-18deg); }
+.banner-conscientizacao::after { right: 6.5rem; top: -1.6rem; font-size: 4rem; transform: rotate(14deg); }
+
+.banner-conscientizacao > div { min-width: 0; }
+.banner-conscientizacao .banner-icone {
+  flex: none; display: grid; place-items: center; width: 4rem; height: 4rem;
+  border-radius: 50%; font-size: 2rem; line-height: 1;
+  background: rgba(255, 255, 255, 0.16); border: 2px solid rgba(255, 255, 255, 0.3);
+  animation: batida 2.6s ease-in-out infinite;
+}
+@keyframes batida {
+  0%, 56%, 100% { transform: scale(1); }
+  14% { transform: scale(1.1); }
+  28% { transform: scale(1); }
+  42% { transform: scale(1.07); }
+}
+.banner-conscientizacao .banner-titulo {
+  margin: 0; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #ffd9a0;
+}
+.banner-conscientizacao .banner-frase {
+  margin: 0.3rem 0 0.55rem; font-size: clamp(1.3rem, 3.6vw, 2rem); font-weight: 800; line-height: 1.2; text-wrap: balance;
+}
+.banner-conscientizacao .banner-apoio {
+  margin: 0; max-width: 46rem; font-size: clamp(0.92rem, 2vw, 1.02rem); line-height: 1.5; color: rgba(255, 255, 255, 0.93);
+}
+
+/* ----- Avisos ----- */
+.aviso {
+  display: flex; align-items: flex-start; gap: 0.6rem;
+  padding: 0.9rem 1.1rem; border-radius: var(--raio-m); margin-bottom: 1.1rem; font-weight: 600; border: 1px solid transparent;
+}
+.aviso::before { flex: none; font-weight: 800; }
+.aviso-sucesso { background: var(--sucesso-100); color: var(--sucesso-800); border-color: #a7f3d0; }
+.aviso-sucesso::before { content: "✓"; }
+.aviso-erro { background: var(--vermelho-100); color: var(--vermelho-700); border-color: var(--vermelho-200); }
+.aviso-erro::before { content: "!"; }
+.aviso-info { background: var(--verde-50); color: var(--verde-900); border-color: var(--verde-100); }
+.aviso-info::before { content: "i"; }
+
+/* ----- Formulários ----- */
+fieldset { border: 0; background: var(--verde-50); border-radius: var(--raio-m); margin: 0 0 1rem; padding: 0.9rem 1rem 0.25rem; }
+legend { padding: 0 0.25rem; font-weight: 800; color: var(--verde-700); }
+.campo { display: block; font-weight: 700; font-size: 0.92rem; margin-bottom: 0.9rem; }
+.campo input, .campo select {
+  display: block; width: 100%; min-height: 48px; margin-top: 0.3rem; padding: 0.65rem 0.9rem;
+  font: inherit; font-weight: 400; color: var(--texto);
+  background: #fff; border: 2px solid var(--borda); border-radius: 12px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.campo input:focus, .campo select:focus {
+  outline: none; border-color: var(--verde-600); box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.18);
+}
+.grade-form { display: grid; gap: 0 1rem; grid-template-columns: 1fr; }
+.troca { margin: 1.1rem 0 0; text-align: center; }
+
+/* ----- Botões ----- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  min-height: 46px; padding: 0.7rem 1.3rem; font: inherit; font-weight: 800; cursor: pointer;
+  border-radius: 999px; border: 2px solid transparent;
+  transition: background 0.15s, box-shadow 0.15s, transform 0.1s;
+}
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn-bloco { width: 100%; }
+.btn-primario {
+  color: #fff; background: linear-gradient(180deg, #14958a, #0f766e);
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.28);
+}
+.btn-primario:hover:not(:disabled) { background: linear-gradient(180deg, #0f766e, #0a3b38); box-shadow: 0 6px 16px rgba(15, 118, 110, 0.34); }
+.btn-contorno { background: #fff; color: var(--verde-700); border-color: var(--verde-200); }
+.btn-contorno:hover:not(:disabled) { background: var(--verde-50); border-color: var(--verde-600); }
+.btn-texto { background: transparent; color: var(--texto-suave); min-height: 40px; padding: 0.5rem 1rem; }
+.btn-texto:hover { color: var(--texto); background: var(--verde-50); }
+.btn-link { background: none; min-height: 0; padding: 0; border: 0; color: var(--verde-700); text-decoration: underline; border-radius: 6px; }
+
+.demo { margin-top: 1.1rem; border-top: 1px dashed var(--borda); padding-top: 0.9rem; }
+.demo summary, .novo-pet summary, .educativo summary { cursor: pointer; font-weight: 800; color: var(--verde-700); }
+.demo-botoes { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.7rem; }
+
+/* ----- Painel superior ----- */
+.grade-topo { display: grid; gap: 1.1rem; grid-template-columns: 1fr; align-items: start; margin-top: 0.25rem; margin-bottom: 1.1rem; }
+.grade-topo > .card { margin-bottom: 0; }
+
+.lista-lembretes { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 0.6rem; }
+.lembrete {
+  display: grid; grid-template-columns: auto 1fr; gap: 0.8rem; align-items: center;
+  padding: 0.75rem 0.9rem; border-radius: var(--raio-m);
+  background: var(--verde-50); border: 1px solid var(--verde-100);
+}
+.lembrete > span:first-child {
+  display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%;
+  background: #fff; font-size: 1.2rem; box-shadow: 0 1px 3px rgba(23, 49, 46, 0.12);
+}
+.lembrete-pendente { background: var(--ambar-100); border-color: var(--ambar-200); }
+.lembrete-atrasada { background: var(--vermelho-100); border-color: var(--vermelho-200); }
+.lembrete small { display: block; color: var(--texto-suave); font-weight: 600; }
+.lembrete-atrasada small { color: var(--vermelho-700); }
+
+.painel-vip.vip-ativo { background: linear-gradient(160deg, #fffbeb, #fff3cf); border-color: #f6d06b; }
+.painel-vip.vip-bloqueado { background: rgba(255, 255, 255, 0.6); border: 2px dashed #cfd9d5; box-shadow: none; }
+.lista-dicas { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 0.6rem; }
+.lista-dicas li {
+  display: grid; gap: 0.15rem; padding: 0.65rem 0.85rem;
+  background: rgba(255, 255, 255, 0.7); border-left: 4px solid var(--ambar-500); border-radius: 0 12px 12px 0;
+}
+.lista-dicas span { color: var(--texto-suave); font-size: 0.93rem; }
+
+/* ----- Pets ----- */
+.abas-pets { display: flex; gap: 0.6rem; overflow-x: auto; padding: 0.2rem 0.1rem 0.5rem; margin-bottom: 0.4rem; }
+.aba-pet {
+  flex: 0 0 auto; display: grid; text-align: left; gap: 0; min-height: 52px; padding: 0.55rem 1.1rem;
+  font: inherit; font-weight: 800; color: var(--texto); cursor: pointer;
+  background: #fff; border: 2px solid var(--borda); border-radius: 16px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.aba-pet:hover { border-color: var(--verde-200); }
+.aba-pet small { font-weight: 600; color: var(--texto-suave); }
+.aba-pet[aria-selected="true"] { border-color: var(--verde-700); background: var(--verde-50); box-shadow: 0 4px 12px rgba(15, 118, 110, 0.16); }
+.novo-pet form { margin-top: 0.9rem; }
+
+/* ----- Carteira ----- */
+.carteira-cabecalho h2 { font-size: 1.5rem; margin: 0.25rem 0 0.75rem; }
+.educativo {
+  background: var(--ambar-100); border: 1px solid var(--ambar-200); border-radius: var(--raio-m);
+  padding: 1rem 1.25rem; margin-bottom: 1.1rem;
+}
+.educativo summary { color: var(--ambar-800); }
+.educativo summary::before { content: "💡 "; }
+.educativo p { margin: 0.65rem 0 0; }
+
+.vacinas-disponiveis { display: grid; gap: 0.7rem; grid-template-columns: 1fr; margin-top: 0.6rem; }
+.vacina-opcao {
+  display: grid; grid-template-columns: auto 1fr; gap: 0.8rem; align-items: start; cursor: pointer;
+  padding: 0.9rem 1rem; background: #fff; border: 2px solid var(--borda); border-radius: 16px;
+  transition: border-color 0.15s, background 0.15s;
+}
+.vacina-opcao:hover { border-color: var(--verde-200); }
+.vacina-opcao:has(input:checked) { border-color: var(--verde-600); background: var(--verde-50); }
+.vacina-opcao input { width: 1.4rem; height: 1.4rem; margin-top: 0.1rem; accent-color: var(--verde-700); }
+.vacina-opcao small { display: block; color: var(--texto-suave); }
+.vacina-opcao .trava { font-size: 0.8rem; color: var(--ambar-800); }
+
+.grade-vacinas { display: grid; gap: 1.1rem; grid-template-columns: 1fr; }
+.vacina-card {
+  position: relative; overflow: hidden;
+  background: #fff; border: 1px solid var(--borda); border-top: 6px solid var(--borda);
+  border-radius: var(--raio); box-shadow: var(--sombra); padding: var(--pad-card);
+}
+.vacina-card:has(.chip-em-dia) { border-top-color: var(--verde-600); }
+.vacina-card:has(.chip-pendente) { border-top-color: var(--ambar-500); }
+.vacina-card:has(.chip-atrasada) { border-color: var(--vermelho-200); border-top-color: var(--vermelho-700); }
+
+/* Faixa de urgência para dose atrasada */
+.vacina-card:has(.chip-atrasada)::before {
+  content: "Dose atrasada: converse com seu veterinário e vacine o quanto antes.";
+  display: block; margin: calc(var(--pad-card) * -1) calc(var(--pad-card) * -1) 0.9rem;
+  padding: 0.55rem var(--pad-card); font-size: 0.85rem; font-weight: 800; line-height: 1.35;
+  color: #fff; background: var(--vermelho-700);
+}
+
+.vacina-cabecalho { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.vacina-cabecalho h3 { margin: 0; }
+.ciclo { font-size: 0.85rem; font-weight: 700; color: var(--verde-700); margin-bottom: 0.4rem; }
+
+.chip { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.82rem; font-weight: 800; }
+.chip-em-dia { background: var(--sucesso-100); color: var(--sucesso-800); }
+.chip-em-dia::before { content: "✓"; }
+.chip-pendente { background: var(--ambar-100); color: var(--ambar-800); }
+.chip-pendente::before { content: "💉"; }
+.chip-atrasada { background: var(--vermelho-100); color: var(--vermelho-700); }
+.chip-atrasada::before { content: "⚠"; }
+
+.proxima {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;
+  padding: 0.8rem 1rem; margin: 0.75rem 0; background: var(--verde-50);
+  border: 1px solid var(--verde-100); border-radius: var(--raio-m);
+}
+.proxima > span { font-size: 0.9rem; font-weight: 700; color: var(--texto-suave); }
+.proxima-data { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.01em; color: var(--verde-900); }
+.vacina-card:has(.chip-pendente) .proxima { background: var(--ambar-100); border-color: var(--ambar-200); }
+.vacina-card:has(.chip-atrasada) .proxima { background: var(--vermelho-100); border-color: var(--vermelho-200); }
+.vacina-card:has(.chip-atrasada) .proxima-data { color: var(--vermelho-700); }
+
+/* Linha do tempo das doses */
+.doses { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.5rem; }
+.dose { position: relative; display: grid; grid-template-columns: 1.6rem 1fr; gap: 0.5rem; align-items: start; font-size: 0.94rem; }
+.dose:not(:last-child)::before {
+  content: ""; position: absolute; left: 0.7rem; top: 1.5rem; bottom: -0.5rem; width: 2px; background: var(--borda);
+}
+.dose-marca {
+  position: relative; z-index: 1; display: inline-grid; place-items: center;
+  width: 1.45rem; height: 1.45rem; border-radius: 50%; background: #fff;
+  font-size: 0.8rem; font-weight: 800; border: 2px solid #cdd8d4; color: var(--texto-suave);
+}
+.dose-aplicada .dose-marca { background: var(--verde-700); border-color: var(--verde-700); color: #fff; }
+.dose-atrasada .dose-marca { background: var(--vermelho-100); border-color: var(--vermelho-700); color: var(--vermelho-700); }
+.fora-prazo { color: var(--vermelho-700); font-style: normal; font-weight: 700; }
+
+.form-registro { margin-top: 0.6rem; padding: 0.9rem; background: var(--verde-50); border-radius: var(--raio-m); }
+.form-registro .acoes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+/* ----- Telas maiores ----- */
+@media (min-width: 640px) {
+  .grade-form { grid-template-columns: 1fr 1fr; }
+  .grade-form-3 { grid-template-columns: 2fr 1fr 1fr; }
+  .vacinas-disponiveis { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .grade-vacinas { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+}
+@media (min-width: 900px) {
+  .grade-topo { grid-template-columns: 3fr 2fr; }
+  /* Tutor VIP: lembretes e dicas empilhados, com as dicas em colunas */
+  .grade-topo:has(.vip-ativo) { grid-template-columns: 1fr; }
+  .vip-ativo .lista-dicas { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+}
+@media (max-width: 560px) {
+  .banner-conscientizacao { flex-direction: column; align-items: flex-start; gap: 0.9rem; padding: 1.25rem; }
+  .banner-conscientizacao .banner-icone { width: 3rem; height: 3rem; font-size: 1.5rem; }
+  .card { padding: 1.1rem; }
+  .card-form { padding: 1.25rem; }
+  :root { --pad-card: 1.1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn, .campo input, .campo select, .aba-pet, .vacina-opcao { transition: none; }
+  .selo-vip, .banner-conscientizacao .banner-icone { animation: none; }
+}
