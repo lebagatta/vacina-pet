@@ -20,5 +20,22 @@
     "lowdb": "^7.0.1",
     "swagger-ui-express": "^5.0.1",
     "yaml": "^2.9.1"
-  }
+  },
+  "directories": {
+    "doc": "docs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lebagatta/vacina-pet.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/lebagatta/vacina-pet/issues"
+  },
+  "homepage": "https://github.com/lebagatta/vacina-pet#readme"
 }
