@@ -18,6 +18,13 @@ O sistema também concede o selo **Tutor VIP (Vacinação em Dia)** a quem mant�
 **Stack:** Node.js + Express 5, banco em memória com LowDB (adaptador `Memory`), JWT para autenticação, Swagger UI para a documentação e front-end em HTML/CSS/JS puro (sem build).
 
 > ℹ️ O banco é **em memória**: tudo o que for criado se perde ao reiniciar o servidor, e os dados de teste são recriados a cada inicialização.
+>
+> ## Qualidade e Testes (QA)
+
+- **Baseline e data de referência:** `v1.0-baseline` (commit `0df8c6d`) em `http://localhost:3000`, com data congelada em `APP_TODAY=2026-06-15` (verificável em `/api/health`).
+- **Testes automatizados (Playwright):** Suíte E2E disponível em `tests/` cobrindo os fluxos críticos da interface (validação de login vazio e regras/explicabilidade do selo **Tutor VIP**). Requer a aplicação em execução com `APP_TODAY=2026-06-15` antes de rodar `npx playwright test`.
+- **Testes de API (execução manual):** 3 cenários validados via Swagger (`/api/pets/{petId}/aplicacoes` e `/api/cadastro`), cobrindo data futura (`422` — `DATA_NO_FUTURO`), data anterior à última aplicação (`422` — `DATA_ANTERIOR_A_ULTIMA_APLICACAO`) e e-mail duplicado (`409` — `EMAIL_JA_CADASTRADO`), com capturas em `docs/evidencias/`.
+- **Cobertura e documentação:** Artefatos em `docs/` (`plano-de-testes.md`, `sessoes-exploratorias.md`, `condicoes-e-casos-de-teste.md`, `achados-e-issues.md` e `openapi.yaml`). A documentação detalha 5 casos de teste (`CT-01` a `CT-05`) a partir das condições mapeadas; demais condições e achados (`A-001` a `A-007`) foram cobertos por exploração manual (SBTM) e testes pontuais de API, ficando o restante fora da automação E2E nesta entrega.
 
 ## Como instalar
 
