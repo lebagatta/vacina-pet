@@ -28,7 +28,7 @@ O sistema também concede o selo **Tutor VIP (Vacinação em Dia)** a quem mant�
 
 ## Como instalar
 
-Pré-requisito: **Node.js 18 ou superior**.
+Pré-requisito: Node.js 20 ou superior.
 
 ```bash
 npm install
@@ -135,41 +135,18 @@ O componente de destaque usa a classe **`.banner-conscientizacao`**. Para trocar
 
 Texto atual da frase de efeito (`data-testid="banner-frase"`): `Ele não sabe contar os dias. Quem protege a vida dele é você.`
 
-## Preparado para testes externos
+Automação e suporte a testes
+Esta aplicação possui testes automatizados E2E implementados com Playwright e também foi estruturada para facilitar a expansão da cobertura de testes.
 
-Esta aplicação **não contém testes automatizados**. Ela foi preparada para recebê-los depois (API e E2E):
+Recursos disponíveis para automação:
 
-- `src/app.js` exporta `criarApp()`, que cria o app Express sem abrir porta.
-- Os elementos principais da interface têm atributos `data-testid` (ex.: `login-email`, `login-submit`, `banner-conscientizacao`, `banner-frase`, `selo-vip`, `lista-lembretes`, `carteira-item-<vacinaId>`, `status-<vacinaId>`, `proxima-data-<vacinaId>`, `btn-registrar-<vacinaId>`, `input-data-<vacinaId>`, `btn-confirmar-<vacinaId>`, `vacina-check-<vacinaId>`).
-- `APP_TODAY` congela a data de "hoje" para resultados determinísticos.
-- `POST /api/admin/reset` restaura os dados de teste entre execuções.
-- Os dados de seed têm ids e e-mails fixos.
+src/app.js exporta criarApp(), permitindo inicializar a aplicação sem abrir porta, facilitando futuros testes de integração.
+Os elementos principais da interface possuem atributos data-testid, reduzindo o acoplamento dos testes à estrutura visual da página.
+A variável APP_TODAY permite congelar a data para execução determinística de cenários dependentes de calendário.
+O endpoint POST /api/admin/reset restaura o estado inicial dos dados de teste entre execuções.
+Os dados de seed possuem identificadores e usuários fixos para facilitar reproduções e validações.
+Execução dos testes E2E
+Inicie a aplicação:
 
-## Estrutura do projeto
+APP_TODAY=2026-06-15 npm start
 
-```
-├── docs/openapi.yaml        # Especificação Swagger/OpenAPI da API
-├── public/                  # Site (HTML, CSS e JS sem build)
-│   ├── index.html
-│   ├── css/styles.css
-│   └── js/{app.js,api.js}
-├── src/
-│   ├── server.js            # Ponto de entrada
-│   ├── app.js               # Configuração do Express, /docs e arquivos estáticos
-│   ├── config.js            # Configuração e constantes das regras
-│   ├── db.js                # Banco em memória (LowDB)
-│   ├── seed.js              # Vacinas, tutores e pets de teste
-│   ├── middleware/          # Autenticação (JWT) e tratamento de erros
-│   ├── routes/              # Rotas da API
-│   └── services/            # Regras de negócio, datas, validação e dicas
-└── package.json
-```
-
-## Versionamento (Git)
-
-O repositório já está inicializado, com `.gitignore` (ignora `node_modules`, `.env` e logs) e `.gitattributes`. Mantenha o `package-lock.json` versionado.
-
-```bash
-git add -A
-git commit -m "Vacina Pet: API REST e site para controle de vacinação"
-```
